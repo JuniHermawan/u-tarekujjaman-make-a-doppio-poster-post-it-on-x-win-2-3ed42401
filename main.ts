@@ -29,6 +29,13 @@ function renderPoster(): void {
   if (poster.length === 0 || poster.length > 1024 * 1024) {
     throw new Error(`poster.png at ${posterPath} has an unexpected size (${poster.length} bytes)`);
   }
+  // The poster's IHDR chunk states its pixel size: refuse a poster that is
+  // not the 1200x675 landscape the entry was designed for.
+  const width = poster.readUInt32BE(16);
+  const height = poster.readUInt32BE(20);
+  if (width !== 1200 || height !== 675) {
+    throw new Error(`poster.png at ${posterPath} is ${width}x${height}, not the 1200x675 poster`);
+  }
   writeFileSync(join(OUTPUT_DIR, 'entry.png'), poster);
 }
 
